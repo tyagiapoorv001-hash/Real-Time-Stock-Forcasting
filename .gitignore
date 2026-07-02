@@ -1,0 +1,11 @@
+venv/
+__pycache__/
+*.pyc
+.env
+models/*.keras
+models/*.joblib
+models/*.json
+!models/.gitkeep
+logs/*.log
+!logs/.gitkeep
+.DS_Store

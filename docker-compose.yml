@@ -1,0 +1,29 @@
+version: "3.8"
+
+services:
+  dashboard:
+    build: .
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./models:/app/models
+      - ./logs:/app/logs
+    env_file:
+      - .env
+    restart: unless-stopped
+
+  # Retrains models nightly after market close so the dashboard picks up
+  # fresh weights each morning. Runs `train.py` once, then sleeps 24h.
+  retrainer:
+    build: .
+    volumes:
+      - ./models:/app/models
+      - ./logs:/app/logs
+    env_file:
+      - .env
+    entrypoint: >
+      sh -c "while true; do
+        python train.py --tickers AAPL MSFT GOOGL >> logs/retrain.log 2>&1;
+        sleep 86400;
+      done"
+    restart: unless-stopped
